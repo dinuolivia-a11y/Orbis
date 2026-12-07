@@ -252,3 +252,20 @@
 @media (max-width:480px){.g-b-go span{display:none}.g-b-go{padding:13px 12px 13px 14px;border-radius:50%}}
 @media (max-width:380px){.g-mission .g-btn{padding:10px 14px}.g-dial button,.g-dial output{width:52px}.g-peek{width:100px}}
 @media (prefers-reduced-motion:reduce){.g-stage *,.g-banner,.g-return{animation:none !important;transition:none !important}}
+/* room 2, the observatory: sliders, found phases, planet sizes, the rooms list */
+.g-slide{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:10px 12px;border-radius:14px;background:var(--g-cream);border:3px solid var(--g-ink);color:var(--g-ink);font-weight:700}
+.g-slide label{grid-column:1/-1;font-size:.92rem}
+.g-slide input{width:100%;min-height:36px;accent-color:#ff9f2e}
+.g-slide output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-found{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;padding:0;margin:0}
+.g-found li{padding:7px 10px;border-radius:12px;border:2px dashed #b9a98d;background:#fff8e8;color:#8a7d66;font-weight:700;font-size:.88rem;text-align:center}
+.g-found li.ok{border:2px solid var(--g-ink);background:#d9f5d6;color:#1e5244}
+.g-found li.ok::before{content:"✓ "}
+.g-planets{grid-template-columns:repeat(3,1fr)}
+.g-dot{display:block;width:var(--d);height:var(--d);margin:auto;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff8,transparent 60%),var(--c);border:2px solid var(--g-ink)}
+.g-planets .g-in{min-height:84px;align-content:center}
+.g-planet.g-exo{box-shadow:inset -10px -8px 16px rgba(0,0,0,.45),0 0 0 3px var(--g-ink),0 0 18px 2px var(--s);border:0}
+.g-rooms li{flex-wrap:wrap}
+.g-rooms li .g-btn{padding:6px 16px;min-height:40px}
+.g-rooms li.here{box-shadow:0 0 0 3px #ffd166}
+.g-here{font-style:normal;font-weight:700;font-size:.84rem;color:#1e5244}

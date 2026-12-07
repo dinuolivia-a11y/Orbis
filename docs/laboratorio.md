@@ -27,6 +27,21 @@ Si entra dalla sezione **Lezioni**, con il riquadro «Il Laboratorio» e il suo 
 
 Tutti gli esperimenti usano solo cose di cucina, così si possono rifare a casa con un adulto.
 
+## Stanza 2 · L'osservatorio (astronomia), 11 stelline · dicembre 2026
+
+Si apre quando la stanza delle ampolle è completa: alla fine della prima stanza compare il tasto «Sali: L'osservatorio», e dalla porta in alto si passa da una stanza all'altra. Il gioco ricorda l'ultima stanza aperta. Le stelline sul cartello di Orbis contano tutte e due le stanze (23 in tutto).
+
+| # | Passo | Cosa si impara |
+|---|---|---|
+| 1 | Esperimento: il sasso in orbita | Il cannone di Newton: con il cursore scegli la velocità. Troppo piano cade, verso gli 8 km/s gira intorno alla Terra, sopra gli 11 scappa per sempre. Un'orbita è una caduta che non finisce mai. |
+| 2 | Enigma: il codice della cupola | Codice 6 · 1 · 3: la gravità della Luna è un sesto, Giove copre l'1% della luce di una stella, la distanza Terra-Sole cambia solo del 3% (lezioni «La gravità», «Gli esopianeti», «Le stagioni»). |
+| 3 | Esperimento: le facce della Luna | Sposti la Luna intorno alla Terra e la vedi «dal cannocchiale»: trovi luna nuova, primo quarto, luna piena e ultimo quarto. Metà Luna è sempre illuminata, noi la guardiamo da punti diversi. |
+| 4 | Enigma: chi sono? Due mondi strani | Urano, che gira sdraiato su un fianco (Sistema solare), e Kepler-16 b, il pianeta con due soli (Esopianeti). |
+| 5 | Esperimento: a caccia di pianeti | Il metodo dei transiti: fai passare pianeti come la Terra, Nettuno e Giove davanti a una stella e confronti il calo di luce con quello registrato. Le grandezze sono quelle vere. |
+
+Regali nella stanza: la mappa delle costellazioni, la cupola che si apre sul cielo, il planetario che gira, il grande telescopio, il distintivo di Piccolo Astronomo.
+La stanza per ora è disegnata in vettoriale (`roomOssSvg`); quando Link avrà dipinto l'osservatorio nello stile della prima stanza, basterà sostituirla come è stato fatto per il laboratorio.
+
 ## La grafica · 16 novembre 2026
 
 Olivia ha chiesto una grafica «davvero da gioco», più cinematografica: il gioco le piaceva com'era, ma all'ingresso sembrava una pagina di Orbis e non un gioco. Claude ha rifatto solo l'aspetto. I passi, i testi, le stelline e i progressi salvati sono gli stessi di prima.
@@ -42,13 +57,12 @@ Tutti i disegni sono vettoriali, scritti nel codice: `GICO` (icone), `gameProf` 
 
 ## Come aggiungere passi o stanze
 
-Tutto sta in `sorgenti/gioco/game.js`: l'elenco `GAME_STEPS` (testi, scommesse, spiegazioni, indizi) e `GEXP` (gli esperimenti disegnati).
-Un passo nuovo vuole anche la sua icona in `GICO`, con lo stesso nome del passo. Un regalo nuovo nella stanza vuole un gruppo `r6`, `r7`… in `gameRoomSvg` e il punto dove va l'inquadratura in `GAME_FOCUS`.
-Dopo le modifiche: `inject_lessons.py`, poi `inject_game.py`, poi `build_pwa.py` e `build_standalone.py`. Il test completo è `node sorgenti/gioco/test_game.js`: gioca tutta la stanza su un telefono simulato, dentro l'app costruita.
+Tutto sta in `sorgenti/gioco/game.js`. Le stanze sono nell'elenco `GAME_ROOMS`, in ordine: ognuna ha i suoi passi (`STEPS_AMPOLLE`, `STEPS_OSS`: testi, scommesse, spiegazioni, indizi), i regali, le frasi del professore, il disegno (`roomAmpolleSvg`, `roomOssSvg`) e i punti dove va l'inquadratura. Gli esperimenti disegnati sono in `GEXP`.
+Un passo nuovo vuole anche la sua icona in `GICO`, con lo stesso nome del passo (i nomi dei passi devono essere diversi in tutte le stanze, perché i progressi sono salvati per nome). Una stanza nuova si aggiunge in fondo a `GAME_ROOMS` e si toglie da `GAME_SOON`.
+Dopo le modifiche: `inject_lessons.py`, poi `inject_game.py`, poi `build_pwa.py` e `build_standalone.py`. I test completi sono `node sorgenti/gioco/test_game.js` (la prima stanza) e `node sorgenti/gioco/test_osservatorio.js` (la seconda): giocano tutta la stanza su un telefono simulato, dentro l'app costruita.
 
 ## Idee per le prossime stanze
 
 - **La stanza dei quanti**: palline che attraversano il muro (effetto tunnel), le due fenditure, il dado della radioattività.
-- **L'osservatorio**: lanciare un sasso fino a metterlo in orbita, riconoscere i pianeti dalle ombre, il transito di un esopianeta.
 - **La serra della vita**: accoppiare le lettere del DNA, far crescere una pianta con luce e acqua.
 - Il taccuino dello scienziato: le creature e le lezioni già visitate, come aiuto per gli enigmi.
