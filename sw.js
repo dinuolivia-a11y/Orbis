@@ -1,5 +1,5 @@
 /* Orbis service worker: keeps the app working offline. */
-const CACHE = "orbis-8e5d4a8af087";
+const CACHE = "orbis-290ca6fd9ce9";
 const PRECACHE = [
   "./",
   "index.html",

@@ -673,6 +673,23 @@ p{margin:0}
 @media (max-width:480px){.g-b-go span{display:none}.g-b-go{padding:13px 12px 13px 14px;border-radius:50%}}
 @media (max-width:380px){.g-mission .g-btn{padding:10px 14px}.g-dial button,.g-dial output{width:52px}.g-peek{width:100px}}
 @media (prefers-reduced-motion:reduce){.g-stage *,.g-banner,.g-return{animation:none !important;transition:none !important}}
+/* room 2, the observatory: sliders, found phases, planet sizes, the rooms list */
+.g-slide{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:10px 12px;border-radius:14px;background:var(--g-cream);border:3px solid var(--g-ink);color:var(--g-ink);font-weight:700}
+.g-slide label{grid-column:1/-1;font-size:.92rem}
+.g-slide input{width:100%;min-height:36px;accent-color:#ff9f2e}
+.g-slide output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-found{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;padding:0;margin:0}
+.g-found li{padding:7px 10px;border-radius:12px;border:2px dashed #b9a98d;background:#fff8e8;color:#8a7d66;font-weight:700;font-size:.88rem;text-align:center}
+.g-found li.ok{border:2px solid var(--g-ink);background:#d9f5d6;color:#1e5244}
+.g-found li.ok::before{content:"✓ "}
+.g-planets{grid-template-columns:repeat(3,1fr)}
+.g-dot{display:block;width:var(--d);height:var(--d);margin:auto;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff8,transparent 60%),var(--c);border:2px solid var(--g-ink)}
+.g-planets .g-in{min-height:84px;align-content:center}
+.g-planet.g-exo{box-shadow:inset -10px -8px 16px rgba(0,0,0,.45),0 0 0 3px var(--g-ink),0 0 18px 2px var(--s);border:0}
+.g-rooms li{flex-wrap:wrap}
+.g-rooms li .g-btn{padding:6px 16px;min-height:40px}
+.g-rooms li.here{box-shadow:0 0 0 3px #ffd166}
+.g-here{font-style:normal;font-weight:700;font-size:.84rem;color:#1e5244}
 /* GAME-CSS:END */
 
 /* ---------- install (PWA build only) ---------- */
@@ -697,7 +714,7 @@ p{margin:0}
 .ios-card .note{margin:18px 0 0;color:var(--mist);font-size:.88rem}
 </style>
 <!-- EDWARD-STYLES:BEGIN -->
-<link rel="stylesheet" href="./anteprima-edward/room.css?v=6f352254b10e">
+<link rel="stylesheet" href="./anteprima-edward/room.css?v=599544e1d6af">
 <link rel="stylesheet" href="./anteprima-edward/volcano.css?v=a36c264a69b5">
 <link rel="stylesheet" href="./anteprima-edward/chemistry.css?v=de3a300dfea9">
 <!-- EDWARD-STYLES:END -->
@@ -6177,10 +6194,10 @@ const LWIDGET = {
 /* GAME-JS:BEGIN */
 /* =========================================================
    THE LABORATORY (the game)
-   A room to bring back to life. Each room is a path of steps: experiments to do with your
+   Rooms to bring back to life, one after the other (GAME_ROOMS). Each room is a path of steps: experiments to do with your
    hands (bet first, then try, then find out why) and riddles whose answers are hidden around
-   Orbis, in the lessons, the planets and the creatures. The steps live in GAME_STEPS and the
-   experiments in GEXP. It looks like a game of its own: the room fills the screen, the professor
+   Orbis, in the lessons, the planets and the creatures. The steps of the open room live in
+   GAME_STEPS and the experiments in GEXP. It looks like a game of its own: the room fills the screen, the professor
    speaks over it, and after each step a short cutscene shows what has come back to life.
    Progress is kept in localStorage "orbis-game".
    ========================================================= */
@@ -6197,7 +6214,7 @@ const GUI = {
     { it: "Sette, otto, due! Come ho fatto a dimenticarlo? Lo scaffale è di nuovo pieno di colori. Prendi il succo e proviamolo.", en: "Seven, eight, two! How could I forget? The shelf is full of colour again. Take the juice and let’s try it." },
     { it: "Magnifico! Acidi di qua, basi di là. A proposito di acidi: ne conosco due fortissimi che non stanno in cucina…", en: "Magnificent! Acids here, bases there. Speaking of acids: I know two very strong ones that are not in a kitchen…" },
     { it: "Bravissimo, li hai trovati! Ho rimontato il telescopio per festeggiare. Manca un ultimo esperimento, il mio preferito.", en: "Well done, you found them! I have put the telescope back up to celebrate. One last experiment to go, my favourite." },
-    { it: "Ce l’abbiamo fatta! Il laboratorio non è mai stato così bello, e tu sei un vero Piccolo Chimico. Io intanto sto preparando una stanza nuova…", en: "We did it! The laboratory has never looked so good, and you are a real Little Chemist. Meanwhile I am getting a new room ready…" }
+    { it: "Ce l’abbiamo fatta! Il laboratorio non è mai stato così bello, e tu sei un vero Piccolo Chimico. E adesso una sorpresa: ho riaperto il mio osservatorio sul tetto! Ti aspetto lassù.", en: "We did it! The laboratory has never looked so good, and you are a real Little Chemist. And now a surprise: I have reopened my observatory on the roof! I will wait for you up there." }
   ],
   betSay: { it: "Scommettiamo? ", en: "Shall we bet? " },
   banner: { it: "Il Laboratorio", en: "The Laboratory" },
@@ -6223,19 +6240,22 @@ const GUI = {
   soon: { it: "Presto", en: "Soon" }, others: { it: "Altre stanze in arrivo", en: "More rooms on the way" },
   nextGift: { it: "Prossima sorpresa", en: "Next surprise" }, allDone: { it: "Stanza completata! Sei un Piccolo Chimico.", en: "Room complete! You are a Little Chemist." },
   badge: { it: "Distintivo: Piccolo Chimico", en: "Badge: Little Chemist" },
-  full: { it: "L’ampolla è piena: svuotala per riprovare.", en: "The flask is full: empty it to try again." }
+  full: { it: "L’ampolla è piena: svuotala per riprovare.", en: "The flask is full: empty it to try again." },
+  room2: { it: "L’osservatorio", en: "The observatory" }, goRoom: { it: "Sali", en: "Go up" }, enter: { it: "Entra", en: "Enter" }, here: { it: "Sei qui", en: "You are here" },
+  needRoom: { it: "Prima completa la stanza precedente", en: "Finish the previous room first" },
+  allDone2: { it: "Stanza completata! Sei un Piccolo Astronomo.", en: "Room complete! You are a Little Astronomer." },
+  badge2: { it: "Distintivo: Piccolo Astronomo", en: "Badge: Little Astronomer" }
 };
-const GAME_GIFTS = [
+const GIFTS_AMPOLLE = [
   { it: "accendi la lampada", en: "switch on the lamp" }, { it: "riempi lo scaffale di ampolle colorate", en: "fill the shelf with coloured flasks" },
   { it: "appendi la tavola periodica e porta una pianta", en: "hang the periodic table and bring in a plant" }, { it: "monta il telescopio alla finestra", en: "set up the telescope at the window" },
   { it: "il distintivo di Piccolo Chimico", en: "the Little Chemist badge" }
 ];
 const GAME_SOON = [
   { e: "⚛️", k: "quanti", n: { it: "La stanza dei quanti", en: "The quantum room" }, c: "#b9a4ff" },
-  { e: "🔭", k: "osservatorio", n: { it: "L’osservatorio", en: "The observatory" }, c: "#ffd479" },
   { e: "🧬", k: "serra", n: { it: "La serra della vita", en: "The greenhouse of life" }, c: "#86dc93" }
 ];
-const GAME_STEPS = [
+const STEPS_AMPOLLE = [
   { id: "vulcano", kind: "exp", e: "🌋", max: 2,
     t: { it: "Il vulcano di schiuma", en: "The foam volcano" },
     goal: { it: "Fai eruttare l’ampolla! Hai quattro ingredienti di cucina: scegli tu cosa versare e in che ordine.", en: "Make the flask erupt! You have four kitchen ingredients: you choose what to pour, and in what order." },
@@ -6274,6 +6294,7 @@ const GAME_STEPS = [
         o: ["snowleopard", "monal", "lammergeier", "redpanda"], a: "lammergeier", type: "creature",
         where: { it: "Vivo sull’Himalaya. Scendi dalla cima e leggi le schede degli animali che incontri.", en: "I live in the Himalayas. Climb down from the summit and read the cards of the animals you meet." }, go: { v: "dive", id: "himalaya" } }
     ],
+    found: { it: "Li hai trovati tutti e due: Venere e il gipeto.", en: "You found them both: Venus and the bearded vulture." },
     why: [{ it: "Venere è avvolta da nuvole di acido solforico, e la sua aria densa trattiene il calore come una serra: per questo è più calda di Mercurio. Il gipeto invece ha nello stomaco un acido tra i più forti del mondo animale, che scioglie le ossa in circa un giorno.", en: "Venus is wrapped in clouds of sulphuric acid, and its dense air traps heat like a greenhouse: that is why it is hotter than Mercury. The bearded vulture has one of the strongest stomach acids in the animal world, which dissolves bones in about a day." },
       { it: "Anche il tuo stomaco contiene un acido forte: ti aiuta a digerire e uccide molti microbi.", en: "Your stomach holds a strong acid too: it helps you digest and kills many microbes." }] },
   { id: "torre", kind: "exp", e: "🍯", max: 2,
@@ -6286,11 +6307,23 @@ const GAME_STEPS = [
     home: { it: "Con un adulto: in un bicchiere alto e stretto versa piano miele, poi acqua colorata con un po’ di colorante, poi olio. Lascia cadere una monetina, un acino d’uva e un pezzetto di tappo.", en: "With an adult: in a tall narrow glass, slowly pour honey, then water tinted with a little food colouring, then oil. Drop in a small coin, a grape and a piece of cork." },
     lesson: "acqua" }
 ];
-const GAME_MAX = GAME_STEPS.reduce((a, s) => a + s.max, 0);
+let GAME_ROOMS = [], GAME_ROOM = null, GAME_STEPS = [], GAME_GIFTS = [], GAME_FOCUS = [], GAME_MAX = 0;
+function gameUseRoom(id) {   // open a room: the rest of the game reads GAME_STEPS, GAME_GIFTS… of the open room
+  GAME_ROOM = GAME_ROOMS.find((r) => r.id === id) || GAME_ROOMS[0];
+  GAME_STEPS = GAME_ROOM.steps; GAME_GIFTS = GAME_ROOM.gifts; GAME_FOCUS = GAME_ROOM.focus;
+  GAME_MAX = GAME_STEPS.reduce((a, s) => a + s.max, 0);
+}
+const roomOf = (stepId) => GAME_ROOMS.find((r) => r.steps.some((x) => x.id === stepId));
+const roomDone = (r, s) => r.steps.every((x) => s.done[x.id]);
+const roomOpen = (r, s) => { const i = GAME_ROOMS.indexOf(r); return i <= 0 || roomDone(GAME_ROOMS[i - 1], s); };
+const roomStars = (r, s) => r.steps.reduce((a, x) => a + (s.done[x.id] || 0), 0);
+const roomMax = (r) => r.steps.reduce((a, x) => a + x.max, 0);
+const saidKey = () => GAME_ROOM.id === "ampolle" ? "said" : "said_" + GAME_ROOM.id;   // room 1 keeps its old key
 let gameStep = null, gameStop = null, gamePhase = null, gameReturn = null, gamePushed = false, gameFresh = false, gameTimers = [];
-function gameState() { try { const s = JSON.parse(localStorage.getItem("orbis-game") || "{}"); return { done: s.done || {}, said: s.said }; } catch (e) { return { done: {} }; } }
+function gameState() { try { const s = JSON.parse(localStorage.getItem("orbis-game") || "{}"); return Object.assign({}, s, { done: s.done || {} }); } catch (e) { return { done: {} }; } }
 function gameSave(s) { try { localStorage.setItem("orbis-game", JSON.stringify(s)); } catch (e) {} }
-const gameStars = (s) => GAME_STEPS.reduce((a, x) => a + (s.done[x.id] || 0), 0);
+const gameStars = (s) => roomStars(GAME_ROOM, s);
+const gameStarsAll = (s) => GAME_ROOMS.reduce((a, r) => a + roomStars(r, s), 0), gameMaxAll = () => GAME_ROOMS.reduce((a, r) => a + roomMax(r), 0);
 const gameStage = (s) => GAME_STEPS.filter((x) => s.done[x.id]).length;
 const starRow = (n, max) => `<span class="g-stars" aria-label="${n}/${max}">${"★".repeat(n)}<i>${"★".repeat(Math.max(0, max - n))}</i></span>`;
 function gameAward(id, n) { const s = gameState(), first = !s.done[id]; s.done[id] = Math.max(s.done[id] || 0, n); gameSave(s); return first; }
@@ -6375,15 +6408,17 @@ function gType(el, txt, done) {   // returns a function that finishes the line a
 }
 
 function gameBanner() {
-  const s = gameState(), n = gameStars(s);
+  const s = gameState(), n = gameStarsAll(s);
   return `<button type="button" class="g-banner" id="g-banner"><span class="g-b-art" aria-hidden="true">${gameProf()}</span>
-    <span class="g-b-txt"><strong><span>${esc(t(GUI.banner))}</span>${n ? "" : ` <em class="l-new">${esc(t(GUI.bannerNew))}</em>`}</strong><span>${n ? ico("star") + " " + esc(t(GUI.stars).replace("{n}", n).replace("{m}", GAME_MAX)) : esc(t(GUI.bannerSub))}</span></span>
+    <span class="g-b-txt"><strong><span>${esc(t(GUI.banner))}</span>${n ? "" : ` <em class="l-new">${esc(t(GUI.bannerNew))}</em>`}</strong><span>${n ? ico("star") + " " + esc(t(GUI.stars).replace("{n}", n).replace("{m}", gameMaxAll())) : esc(t(GUI.bannerSub))}</span></span>
     <span class="g-b-go">${ico("play")}<span>${esc(t(GUI.play))}</span></span></button>`;
 }
 function openGame(stepId, push) {
   if ($("lessons").hidden) openLessons(null); else if (lessonOpen) renderLessonList();
   $("game").hidden = false; overlayOpen = "game"; $("game-return").hidden = true; gameReturn = null;
   try { if (push) { history.pushState({ orbisGame: 1 }, "", "#gioco"); gamePushed = true; } else history.replaceState(null, "", "#gioco"); } catch (e) {}
+  const r = stepId && roomOf(stepId), s = gameState();
+  if (r) gameUseRoom(r.id); else { const last = GAME_ROOMS.find((x) => x.id === s.room); gameUseRoom(last && roomOpen(last, s) ? last.id : GAME_ROOMS[0].id); }
   const st = stepId && GAME_STEPS.find((x) => x.id === stepId);
   if (st && gameUnlocked(st.id)) renderGameStep(st.id); else renderGameHome({ splash: true });
 }
@@ -6401,8 +6436,9 @@ function gameUnlocked(id) { const i = GAME_STEPS.findIndex((x) => x.id === id), 
    Three layers: the room itself, the darkness of the night over it (it lifts step by step), and
    on top the things that shine: the window, the lamp and its light, the coloured liquids.
    Groups r1…r5 appear when that many steps are done; r0 (cobwebs) is there only at the start. */
-const GAME_FOCUS = [[262, 350, 1.7], [196, 285, 1.9], [262, 440, 1.25], [452, 350, 1.5], [290, 400, 1.9]];   // where the camera goes for each gift
-function gameRoomSvg(stage) {
+const FOCUS_AMPOLLE = [[262, 350, 1.7], [196, 285, 1.9], [262, 440, 1.25], [452, 350, 1.5], [290, 400, 1.9]];   // where the camera goes for each gift
+function gameRoomSvg(stage) { return GAME_ROOM.svg(stage); }
+function roomAmpolleSvg(stage) {
   const K = "#1c1436", O = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, G = `fill="#dbe6ff" fill-opacity=".2" stroke="#e6eeff" stroke-width="3"`;
   const FX = [100, 148, 196, 244, 292], FC = ["#ff5fa2", "#ffb22e", "#57d977", "#39b5ff", "#b98bff"];
   const glass = FX.map((x) => `<path d="M${x - 6} 246v14l-11 28a5 5 0 0 0 5 7h24a5 5 0 0 0 5-7l-11-28v-14z" ${G}/><rect x="${x - 8}" y="241" width="16" height="6" rx="2.500" fill="#e6eeff"/>`).join("");
@@ -6460,7 +6496,7 @@ function gameSay(txt, then) {   // the professor speaks over the room; a tap fin
   T.onclick = next; T.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } }; T.focus({ preventScroll: true });
 }
 function gameSplash(then) {
-  const S = $("g-stage"), el = document.createElement("div"), w = t(GUI.title).split(" "); el.className = "g-splash";
+  const S = $("g-stage"), el = document.createElement("div"), w = t(GAME_ROOM.id === "ampolle" ? GUI.title : GAME_ROOM.n).split(" "); el.className = "g-splash";
   el.innerHTML = `<p class="g-logo"><small>${esc(w[0])}</small>${esc(w.slice(1).join(" "))}</p><p class="g-logo-sub">${esc(t(GUI.sub))}</p>`;
   S.appendChild(el); let over = false;
   const end = () => { if (over) return; over = true; el.classList.add("out"); S.classList.remove("g-intro"); setTimeout(() => el.remove(), 600); then(); };
@@ -6483,21 +6519,26 @@ function gameReveal(k, then) {   // the cutscene after a step: the camera goes t
 function gameRooms() {
   const S = $("g-stage"), M = document.createElement("div"); M.className = "g-modal";
   M.innerHTML = `<div class="g-sheet" role="dialog" aria-label="${esc(t(GUI.rooms))}"><h2>${esc(t(GUI.rooms))}</h2><p>${esc(t(GUI.lead))}</p><ul class="g-rooms">
-    <li>${ico("flask")}<strong>${esc(t(GUI.room1))}</strong><small>${ico("star")} ${gameStars(gameState())}/${GAME_MAX}</small></li>
+    ${GAME_ROOMS.map((r) => { const s = gameState(), open = roomOpen(r, s), here = r === GAME_ROOM;
+      return `<li class="${open ? "" : "lock"}${here ? " here" : ""}">${ico(r.icon)}<strong>${esc(t(r.n))}</strong><small>${open ? `${ico("star")} ${roomStars(r, s)}/${roomMax(r)}` : `${ico("lock")} ${esc(t(GUI.needRoom))}`}</small>${open ? here ? `<em class="g-here">${esc(t(GUI.here))}</em>` : `<button type="button" class="g-btn go" data-enter="${r.id}">${esc(t(GUI.enter))}</button>` : ""}</li>`; }).join("")}
     ${GAME_SOON.map((r) => `<li class="lock">${ico(r.k)}<strong>${esc(t(r.n))}</strong><small>${ico("lock")} ${esc(t(GUI.soon))}</small></li>`).join("")}</ul>
     <button type="button" class="g-btn" id="g-modal-x">${esc(t(GUI.retClose))}</button></div>`;
-  S.appendChild(M); M.onclick = (e) => { if (e.target === M || e.target.closest("#g-modal-x")) M.remove(); }; $("g-modal-x").focus();
+  S.appendChild(M); M.onclick = (e) => { const b = e.target.closest("[data-enter]"); if (b) { gameEnterRoom(b.dataset.enter); return; } if (e.target === M || e.target.closest("#g-modal-x")) M.remove(); }; $("g-modal-x").focus();
+}
+function gameEnterRoom(id) {
+  const s = gameState(); s.room = id; gameSave(s); gameUseRoom(id); gamePhase = null; renderGameHome({ splash: true });
 }
 function renderGameHome(opt) {
   stopGame(); gameStep = null; gamePhase = null; opt = opt || {};
   const s = gameState(), stage = gameStage(s), n = gameStars(s), N = GAME_STEPS.length, cur = GAME_STEPS[stage];
+  const nextRoom = !cur && GAME_ROOMS[GAME_ROOMS.indexOf(GAME_ROOM) + 1];
   const reveal = gameFresh && stage > 0, splash = !!opt.splash && !reveal && !REDUCED; gameFresh = false;
   const nodes = GAME_STEPS.map((x, i) => { const done = s.done[x.id], open = gameUnlocked(x.id);
     return `<li class="g-step${done ? " done" : ""}${open && !done ? " now" : ""}${open ? "" : " lock"}"><button type="button" data-id="${x.id}" ${open ? "" : `aria-disabled="true"`} aria-label="${i + 1}. ${esc(t(x.t))}">${ico(open ? x.id : "lock")}</button>${done ? `<span class="g-node-st">${starRow(done, x.max)}</span>` : ""}</li>`; }).join("");
   const mission = cur
     ? `<div class="g-m-txt"><small>${esc(t(cur.kind === "exp" ? GUI.exp : GUI.riddle))} ${stage + 1}/${N}</small><strong>${esc(t(cur.t))}</strong><em>${ico("gift")}${esc(t(GUI.nextGift))}: ${esc(t(GAME_GIFTS[stage]))}</em></div><button type="button" class="g-btn go" id="g-play">${esc(t(GUI.play))}</button>`
-    : `<div class="g-m-txt"><strong>${esc(t(GUI.allDone))}</strong><em>${ico("medal")}${esc(t(GUI.badge))}</em></div>`;
-  $("game-inner").innerHTML = `<div class="g-stage g-home${splash ? " g-intro" : ""}" id="g-stage">
+    : `<div class="g-m-txt"><strong>${esc(t(GAME_ROOM.allDone))}</strong><em>${ico("medal")}${esc(t(GAME_ROOM.badge))}</em></div>${nextRoom ? `<button type="button" class="g-btn go" id="g-nextroom">${esc(t(GUI.goRoom))}: ${esc(t(nextRoom.n))}</button>` : ""}`;
+  $("game-inner").innerHTML = `<div class="g-stage g-home${splash ? " g-intro" : ""}" id="g-stage" data-room="${GAME_ROOM.id}">
     <div class="g-scene" id="g-scene">${gameRoomSvg(reveal ? stage - 1 : stage)}</div><div class="g-bars" aria-hidden="true"><i></i><i></i></div>
     <header class="g-hud"><button type="button" class="g-round" id="g-back" aria-label="${esc(t(GUI.backLessons))}">${ico("back")}</button><span class="sp"></span>
       <button type="button" class="g-round" id="g-rooms" aria-label="${esc(t(GUI.rooms))}">${ico("door")}</button><span class="g-pill" id="g-count" aria-label="${esc(t(GUI.stars).replace("{n}", n).replace("{m}", GAME_MAX))}">${ico("star")}<b>${n}</b>/${GAME_MAX}</span></header>
@@ -6507,15 +6548,16 @@ function renderGameHome(opt) {
   $("g-rooms").onclick = gameRooms;
   $("game-inner").querySelectorAll(".g-step button").forEach((b) => b.onclick = () => { if (b.getAttribute("aria-disabled")) { toast(t(GUI.locked)); return; } renderGameStep(b.dataset.id); });
   if (cur) $("g-play").onclick = () => renderGameStep(cur.id);
-  $("g-prof-btn").onclick = () => gameSay(t(GUI.hello[stage]));
-  const hello = () => { const st = gameState(); if (st.said !== stage) { st.said = stage; gameSave(st); gameSay(t(GUI.hello[stage])); } };
+  if (nextRoom) $("g-nextroom").onclick = () => gameEnterRoom(nextRoom.id);
+  $("g-prof-btn").onclick = () => gameSay(t(GAME_ROOM.hello[stage]));
+  const hello = () => { const st = gameState(), k = saidKey(); if (st[k] !== stage) { st[k] = stage; gameSave(st); gameSay(t(GAME_ROOM.hello[stage])); } };
   if (reveal) gameReveal(stage, hello); else if (splash) gameSplash(hello); else hello();
 }
 
 /* ---------- one step ---------- */
 function gameShell(st, inner) {
   const i = GAME_STEPS.indexOf(st);
-  $("game-inner").innerHTML = `<div class="g-stage g-stepv" id="g-stage"><header class="g-hud"><button type="button" class="g-round" id="g-back" aria-label="${esc(t(GUI.back))}">${ico("back")}</button>
+  $("game-inner").innerHTML = `<div class="g-stage g-stepv" id="g-stage" data-room="${GAME_ROOM.id}"><header class="g-hud"><button type="button" class="g-round" id="g-back" aria-label="${esc(t(GUI.back))}">${ico("back")}</button>
     <h1 class="g-title">${ico(st.id)}<span>${esc(t(st.t))}</span></h1><span class="g-pill">${i + 1}/${GAME_STEPS.length}</span></header>
     <div class="g-scroll" id="g-scroll"><article class="g-play">${inner}</article></div></div>`;
   $("g-back").onclick = () => renderGameHome();
@@ -6532,7 +6574,7 @@ const phaseBar = (k) => `<ol class="g-phases">${["step1", "step2", "step3"].map(
 function gameLearn(st, stars, extra) {
   const first = gameAward(st.id, stars), i = GAME_STEPS.indexOf(st); if (first) gameFresh = true;
   const big = Array.from({ length: st.max }, (_, j) => ico("star", j < stars ? "" : "off")).join("");
-  const gift = first ? `<p class="g-giftline">${ico("gift")}<span>${esc(t(i === GAME_STEPS.length - 1 ? GUI.badge : { it: "Nel Laboratorio: " + GAME_GIFTS[i].it + "!", en: "In the Laboratory: " + GAME_GIFTS[i].en + "!" }))}</span></p>` : "";
+  const gift = first ? `<p class="g-giftline">${ico("gift")}<span>${esc(t(i === GAME_STEPS.length - 1 ? GAME_ROOM.badge : { it: (GAME_ROOM.id === "ampolle" ? "Nel Laboratorio: " : "Nell’osservatorio: ") + GAME_GIFTS[i].it + "!", en: (GAME_ROOM.id === "ampolle" ? "In the Laboratory: " : "In the observatory: ") + GAME_GIFTS[i].en + "!" }))}</span></p>` : "";
   return `<section class="g-learn"><div class="g-award"><span>${esc(t(GUI.earned))}</span><div class="g-bigst" role="img" aria-label="${stars}/${st.max}">${big}</div></div>${extra || ""}${gift}
     <div class="g-paper"><h2>${esc(t(GUI.why))}</h2>${st.why.map((p) => `<p>${esc(t(p))}</p>`).join("")}</div>
     ${st.home ? `<aside class="g-sticky"><strong>${esc(t(GUI.home))}</strong><p>${esc(t(st.home))}</p></aside>` : ""}
@@ -6550,7 +6592,7 @@ function gameTrip(go, stepId) {
   closeGame(); gamePhase = keep;
   goTo(go);
   const R = $("game-return"); R.hidden = false;
-  R.innerHTML = `<button type="button" id="g-ret-go">${ico("flask")}<span>${esc(t(GUI.ret))}</span></button><button type="button" id="g-ret-x" aria-label="${esc(t(GUI.retClose))}">✕</button>`;
+  R.innerHTML = `<button type="button" id="g-ret-go">${ico(GAME_ROOM.icon)}<span>${esc(t(GUI.ret))}</span></button><button type="button" id="g-ret-x" aria-label="${esc(t(GUI.retClose))}">✕</button>`;
   $("g-ret-go").onclick = () => { const id = gameReturn; openGame(id, false); };
   $("g-ret-x").onclick = () => { R.hidden = true; gameReturn = null; gamePhase = null; };
 }
@@ -6800,7 +6842,7 @@ function gameLock(st, ph) {
     const ok = st.clues.filter((c, i) => c.a === ph.digits[i]).length;
     if (ok < 3) { $("g-status").textContent = t(GUI.lockNo).replace("{n}", ok); const L = $("g-lock"); L.classList.remove("shake"); void L.offsetWidth; L.classList.add("shake"); return; }
     const stars = Math.max(1, 3 - ph.told.filter(Boolean).length);
-    gameShell(st, gameLearn(st, stars, `<p class="g-bet ok">${esc(t(GUI.lockYes))} <b>7 · 8 · 2</b></p>`)); bindLearn(st);
+    gameShell(st, gameLearn(st, stars, `<p class="g-bet ok">${esc(t(st.yes || GUI.lockYes))} <b>${st.clues.map((c) => c.a).join(" · ")}</b></p>`)); bindLearn(st);
   };
 }
 
@@ -6808,12 +6850,14 @@ function gameLock(st, ph) {
 const GAME_PLANET = { mercury: ["#b9b2a8", "#6f6a63"], venus: ["#f3dfa6", "#c9a35b"], mars: ["#e0714a", "#8f3b22"], jupiter: ["#e9c9a0", "#b5774a"] };
 function gameWho(st, ph) {
   gamePhase = ph;
-  if (ph.i >= st.who.length) { const stars = Math.max(1, 3 - ph.miss); gameShell(st, gameLearn(st, stars, `<p class="g-bet ok">${esc(L2("Li hai trovati tutti e due: Venere e il gipeto.", "You found them both: Venus and the bearded vulture."))}</p>`)); bindLearn(st); return; }
+  if (ph.i >= st.who.length) { const stars = Math.max(1, 3 - ph.miss); gameShell(st, gameLearn(st, stars, `<p class="g-bet ok">${esc(t(st.found))}</p>`)); bindLearn(st); return; }
   const w = st.who[ph.i], names = {}; for (const k in DIVES) for (const c of DIVES[k].creatures) names[c.id] = c.name;
   const tile = (id) => {
-    const nm = w.type === "planet" ? t((PLANETS.find((p) => p.id === id) || {}).name) : t(names[id]);
+    const ex = w.type === "exo" && EXO.find((p) => p.id === id);
+    const nm = w.type === "planet" ? t((PLANETS.find((p) => p.id === id) || {}).name) : ex ? ex.name : t(names[id]);
     const src = w.type === "creature" ? imgFor(id) : null, g = GAME_PLANET[id];
-    const pic = w.type === "planet" ? `<span class="g-planet${id === "jupiter" ? " band" : ""}" style="--a:${g[0]};--b:${g[1]}"></span>` : src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="g-planet" style="--a:#3a4560;--b:#1d2536"></span>`;
+    const pic = w.type === "planet" ? `<span class="g-planet${id === "jupiter" ? " band" : ""}" style="--a:${g[0]};--b:${g[1]}"></span>`
+      : ex ? `<span class="g-planet g-exo" style="--a:${ex.c[2]};--b:${ex.c[0]};--s:${ex.star}"></span>` : src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="g-planet" style="--a:#3a4560;--b:#1d2536"></span>`;
     return `<button type="button" class="g-tile${ph.cut[ph.i].includes(id) ? " was" : ""}" data-id="${id}" ${ph.cut[ph.i].includes(id) ? "disabled" : ""}>${pic}<strong>${esc(nm)}</strong></button>`;
   };
   gameShell(st, `${profSay(t(st.goal))}
@@ -6829,6 +6873,291 @@ function gameWho(st, ph) {
   const wb = $("g-where"); if (wb) wb.onclick = () => { ph.hint[ph.i] = true; gameWho(st, ph); };
   const go = $("g-go"); if (go) go.onclick = () => gameTrip(w.go, st.id);
 }
+
+
+/* =========================================================
+   ROOM 2 · THE OBSERVATORY (astronomy)
+   The professor's dome on the roof: closed, dark and dusty. Five steps bring it back to life:
+   a stone thrown into orbit, the code of the dome, the phases of the Moon, two strange worlds
+   hidden in Orbis, and a planet hunt with the transit method.
+   ========================================================= */
+const STEPS_OSS = [
+  { id: "orbita", kind: "exp", max: 2,
+    t: { it: "Il sasso in orbita", en: "The stone in orbit" },
+    goal: { it: "Dalla cima di una montagna altissima lancio un sasso, dritto davanti a me. Scegli tu quanto forte: riesci a farlo girare intorno alla Terra senza che cada mai?", en: "From the top of a very high mountain I throw a stone, straight ahead. You choose how hard: can you make it go round the Earth without ever falling down?" },
+    bet: { q: { it: "Lanci un sasso sempre più forte, dritto davanti a te. Che cosa può succedere?", en: "You throw a stone harder and harder, straight ahead. What can happen?" },
+      o: [{ it: "Cade sempre, solo un po’ più lontano", en: "It always falls, just a bit further away" }, { it: "Se è abbastanza veloce gira intorno alla Terra e non tocca mai terra", en: "If it is fast enough it goes round the Earth and never touches the ground" }, { it: "Più va veloce, prima cade", en: "The faster it goes, the sooner it falls" }], a: 1 },
+    why: [{ it: "Il sasso cade sempre: la gravità lo tira verso il centro della Terra. Ma la Terra è rotonda, e il suolo sotto di lui si curva. Se il sasso va abbastanza veloce, mentre cade il terreno si abbassa sotto di lui alla stessa velocità: continua a cadere e non arriva mai a terra. Questa è un’orbita.", en: "The stone is always falling: gravity pulls it towards the centre of the Earth. But the Earth is round, and the ground beneath it curves away. If the stone is fast enough, the ground drops away beneath it as fast as it falls: it keeps falling and never reaches the ground. That is an orbit." },
+      { it: "Lo aveva immaginato Isaac Newton più di trecento anni fa, con un cannone su una montagna. Da poco sopra la Terra servono circa 8 chilometri al secondo, più di venti volte un proiettile. Con circa 11 si scappa per sempre. La Stazione spaziale fa così: cade intorno alla Terra da più di vent’anni.", en: "Isaac Newton imagined it more than three hundred years ago, with a cannon on a mountain. Just above the Earth you need about 8 kilometres per second, more than twenty times a bullet. At about 11 you escape for ever. The Space Station does just this: it has been falling around the Earth for more than twenty years." }],
+    home: { it: "Prendi una ciotola grande e rotonda e fai rotolare una biglia lungo il bordo interno. Se la spingi piano scende subito sul fondo; con la spinta giusta fa tanti giri lungo la parete prima di scendere. Più la spingi forte, più a lungo gira.", en: "Take a large round bowl and roll a marble along the inside edge. Push it gently and it drops straight to the bottom; with the right push it goes round the wall many times before coming down. The harder you push, the longer it circles." },
+    lesson: "gravita" },
+  { id: "cupola", kind: "lock", max: 3,
+    yes: { it: "Clic! La cupola si apre sul cielo.", en: "Click! The dome opens to the sky." },
+    t: { it: "Il codice della cupola", en: "The code of the dome" },
+    goal: { it: "Per aprire la cupola serve un codice di tre cifre. Indovina? L’ho dimenticato! So solo che le risposte sono nelle lezioni di Orbis sullo spazio.", en: "Opening the dome needs a three-digit code. Guess what? I have forgotten it! All I know is that the answers are in the Orbis lessons about space." },
+    clues: [
+      { q: { it: "La gravità della Luna è circa un ___ di quella della Terra", en: "The Moon’s gravity is about one ___ of the Earth’s" }, a: 6, lesson: "gravita", c: "#ffd479" },
+      { q: { it: "Di quanto cala la luce di una stella, in percentuale, quando le passa davanti un pianeta grande come Giove", en: "By how much, in per cent, a star’s light dims when a Jupiter-sized planet passes in front of it" }, a: 1, lesson: "esopianeti", c: "#7cbcff" },
+      { q: { it: "Di quanto cambia, in percentuale, la distanza della Terra dal Sole durante l’anno", en: "By how much, in per cent, the Earth’s distance from the Sun changes during the year" }, a: 3, lesson: "stagioni", c: "#86dc93" }
+    ],
+    why: [{ it: "Sei, uno, tre. Sulla Luna peseresti un sesto: salteresti sei volte più in alto. Un pianeta come Giove copre circa l’1% della luce di una stella come il Sole: è così che si scoprono i pianeti lontani. E la Terra durante l’anno si avvicina e si allontana dal Sole solo del 3%: le stagioni non dipendono dalla distanza ma dall’inclinazione della Terra.", en: "Six, one, three. On the Moon you would weigh one sixth: you would jump six times higher. A planet like Jupiter blocks about 1% of the light of a star like the Sun: that is how distant planets are discovered. And during the year the Earth moves closer to and further from the Sun by only 3%: the seasons do not depend on distance but on the Earth’s tilt." }] },
+  { id: "fasi", kind: "exp", max: 2,
+    t: { it: "Le facce della Luna", en: "The faces of the Moon" },
+    goal: { it: "Sposta la Luna lungo la sua orbita intorno alla Terra e guarda nel cannocchiale come la vediamo da qui. Trova tutte e quattro le fasi principali.", en: "Move the Moon along its orbit around the Earth and look through the telescope to see how it looks from here. Find all four main phases." },
+    bet: { q: { it: "Perché la Luna cambia forma durante il mese?", en: "Why does the Moon change shape during the month?" },
+      o: [{ it: "Perché l’ombra della Terra la copre", en: "Because the Earth’s shadow covers it" }, { it: "Perché vediamo una parte diversa della sua metà illuminata dal Sole", en: "Because we see a different part of its half lit by the Sun" }, { it: "Perché la Luna si gonfia e si sgonfia", en: "Because the Moon swells and shrinks" }], a: 1 },
+    why: [{ it: "La Luna non fa luce: è illuminata dal Sole, e metà della Luna è sempre al sole. Mentre gira intorno alla Terra, in circa 29 giorni e mezzo, noi vediamo quella metà illuminata da punti diversi: tutta quando la Luna è dalla parte opposta al Sole (Luna piena), niente quando è tra noi e il Sole (Luna nuova), metà nei quarti.", en: "The Moon makes no light of its own: it is lit by the Sun, and half of the Moon is always in sunlight. As it goes round the Earth, in about 29 and a half days, we see that lit half from different angles: all of it when the Moon is on the side opposite the Sun (full Moon), none when it is between us and the Sun (new Moon), half at the quarters." },
+      { it: "L’ombra della Terra c’entra solo durante le eclissi di Luna, che sono rare: succedono solo con la Luna piena, quando Sole, Terra e Luna sono perfettamente allineati.", en: "The Earth’s shadow only matters during lunar eclipses, which are rare: they happen only at full Moon, when the Sun, the Earth and the Moon line up exactly." }],
+    home: { it: "Con un adulto, in una stanza buia: accendi una lampada da un lato e tieni una palla bianca con il braccio teso. Gira lentamente su te stesso guardando la palla: vedrai la Luna nuova, il primo quarto, la Luna piena e l’ultimo quarto. La tua testa è la Terra.", en: "With an adult, in a dark room: switch on a lamp on one side and hold a white ball at arm’s length. Turn slowly on the spot, watching the ball: you will see the new Moon, first quarter, full Moon and last quarter. Your head is the Earth." },
+    lesson: "luna" },
+  { id: "mondi", kind: "who", max: 3,
+    t: { it: "Chi sono? Due mondi strani", en: "Who am I? Two strange worlds" },
+    goal: { it: "Dal mio telescopio ho visto due mondi davvero strani, ma non ricordo i loro nomi. Sono tutti e due in Orbis: se non li conosci, vai a cercarli!", en: "Through my telescope I saw two really strange worlds, but I cannot remember their names. Both are in Orbis: if you do not know them, go and look for them!" },
+    who: [
+      { q: { it: "Sono un pianeta del Sistema solare e giro sdraiato su un fianco. Ogni mio polo ha 42 anni di luce continua, poi 42 anni di buio.", en: "I am a planet of the Solar System and I spin lying on my side. Each of my poles gets 42 years of constant daylight, then 42 years of darkness." },
+        o: ["saturn", "uranus", "neptune", "mars"], a: "uranus", type: "planet",
+        where: { it: "Cerca tra i pianeti più lontani del Sistema solare e leggi le loro schede.", en: "Look among the outer planets of the Solar System and read their cards." }, go: { v: "solar" } },
+      { q: { it: "Sono un pianeta di un’altra stella, anzi di due: giro intorno a due soli, e da me si vedrebbero due tramonti ogni sera.", en: "I am a planet of another star, or rather of two: I circle two suns, and from me you would see two sunsets every evening." },
+        o: ["51pegb", "kepler16b", "trappist1e", "55cnce"], a: "kepler16b", type: "exo",
+        where: { it: "Cerca tra gli esopianeti di Orbis: guarda quelli «estremi».", en: "Look among the Orbis exoplanets: check the “extreme” ones." }, go: { v: "exo" } }
+    ],
+    found: { it: "Li hai trovati tutti e due: Urano e Kepler-16 b.", en: "You found them both: Uranus and Kepler-16 b." },
+    why: [{ it: "Urano è inclinato di quasi 98 gradi: forse, miliardi di anni fa, un enorme scontro lo ha rovesciato su un fianco. Così, durante il suo lungo anno di 84 anni, ogni polo resta 42 anni al sole e 42 al buio.", en: "Uranus is tilted by almost 98 degrees: perhaps, billions of years ago, a huge collision knocked it onto its side. So during its long 84-year year each pole spends 42 years in sunlight and 42 in darkness." },
+      { it: "Kepler-16 b gira intorno a due stelle che a loro volta girano l’una intorno all’altra. Gli astronomi lo hanno scoperto nel 2011 con il telescopio spaziale Kepler, guardando la luce delle stelle calare quando il pianeta ci passava davanti: proprio come nel prossimo esperimento.", en: "Kepler-16 b circles two stars that in turn circle each other. Astronomers discovered it in 2011 with the Kepler space telescope, by watching the starlight dim as the planet passed in front: just like in the next experiment." }] },
+  { id: "transito", kind: "exp", max: 2,
+    t: { it: "A caccia di pianeti", en: "Planet hunting" },
+    goal: { it: "Il telescopio ha registrato la luce di una stella lontana: per un po’ è calata. Fai passare davanti alla stella pianeti di grandezze diverse e trova quale fa esattamente quel calo.", en: "The telescope has recorded the light of a distant star: for a while it dimmed. Pass planets of different sizes in front of the star and find the one that makes exactly that dip." },
+    bet: { q: { it: "Un pianeta passa davanti alla sua stella. Che cosa vede il telescopio?", en: "A planet passes in front of its star. What does the telescope see?" },
+      o: [{ it: "La stella si spegne del tutto per un attimo", en: "The star goes completely dark for a moment" }, { it: "La stella diventa un po’ più debole, per un po’", en: "The star gets a little fainter, for a while" }, { it: "La stella diventa più luminosa", en: "The star gets brighter" }], a: 1 },
+    why: [{ it: "Il pianeta è molto più piccolo della stella, quindi ne copre solo un pezzettino: la luce cala un poco e poi torna come prima. Più il pianeta è grande, più il calo è profondo. Un pianeta come Giove davanti a una stella come il Sole la fa calare di circa l’1%; uno come la Terra di meno dello 0,01%, così poco che nel grafico quasi non si vede.", en: "The planet is much smaller than the star, so it covers only a tiny piece: the light dips a little and then comes back. The bigger the planet, the deeper the dip. A planet like Jupiter in front of a star like the Sun dims it by about 1%; one like the Earth by less than 0.01%, so little that you can hardly see it on the graph." },
+      { it: "Questo è il metodo dei transiti. Se il calo si ripete sempre a intervalli uguali, è un pianeta che gira: dal ritmo si capisce quanto dura il suo anno. I telescopi spaziali Kepler e TESS hanno trovato così migliaia di pianeti.", en: "This is the transit method. If the dip repeats at regular intervals, it is a planet going round: from the rhythm you can tell how long its year is. The Kepler and TESS space telescopes found thousands of planets this way." }],
+    home: { it: "Al buio, con un adulto, accendi una lampada e passa davanti alla lampadina palline di grandezze diverse, guardando da lontano: la luce cala a ogni passaggio, e con la pallina più grande cala di più.", en: "In the dark, with an adult, switch on a lamp and pass balls of different sizes in front of the bulb, watching from a distance: the light dips at every pass, and dips more with the bigger ball." },
+    lesson: "esopianeti" }
+];
+const GIFTS_OSS = [
+  { it: "accendi la mappa delle costellazioni", en: "light up the constellation map" }, { it: "apri la cupola sul cielo", en: "open the dome to the sky" },
+  { it: "rimetti in moto il planetario", en: "set the orrery going again" }, { it: "monta il grande telescopio", en: "mount the great telescope" },
+  { it: "il distintivo di Piccolo Astronomo", en: "the Little Astronomer badge" }
+];
+const HELLO_OSS = [
+  { it: "Benvenuto sul tetto, nel mio osservatorio! Che disastro: la cupola è chiusa, il telescopio smontato e non ricordo più niente. Cominciamo da una domanda che faceva impazzire Newton: si può lanciare un sasso così forte che non cada mai?", en: "Welcome to the roof, to my observatory! What a mess: the dome is shut, the telescope is in pieces and I cannot remember a thing. Let’s start with a question that drove Newton mad: can you throw a stone so hard that it never falls down?" },
+  { it: "Il sasso gira ancora lassù! E guarda: la mappa delle costellazioni si è accesa. Adesso apriamo la cupola… se solo ricordassi il codice.", en: "The stone is still going round up there! And look: the constellation map has lit up. Now let’s open the dome… if only I could remember the code." },
+  { it: "Sei, uno, tre: la cupola si apre! Guarda che cielo. Stasera c’è la Luna… ma perché ogni sera ha una forma diversa?", en: "Six, one, three: the dome opens! Look at that sky. The Moon is out tonight… but why does it have a different shape every evening?" },
+  { it: "Ecco il mio planetario che gira di nuovo! Adesso un indovinello: due mondi stranissimi si nascondono in Orbis.", en: "Here is my orrery turning again! Now a riddle: two very strange worlds are hiding in Orbis." },
+  { it: "Li hai trovati! Per festeggiare ho montato il grande telescopio. Ultima missione, la più bella: andiamo a caccia di pianeti intorno ad altre stelle.", en: "You found them! To celebrate I have mounted the great telescope. Last mission, the best one: let’s go hunting for planets around other stars." },
+  { it: "Ce l’abbiamo fatta! L’osservatorio è tornato a guardare le stelle, e tu sei un vero Piccolo Astronomo. Torna quando vuoi: il cielo cambia ogni notte.", en: "We did it! The observatory is watching the stars again, and you are a real Little Astronomer. Come back whenever you like: the sky changes every night." }
+];
+Object.assign(GICO, {
+  orbita: `<circle cx="24" cy="28" r="12" fill="#5cc2ff"/><path class="n" d="M17 22c3 2 4 6 2 9M28 33c2-3 6-3 7-1" fill="none" style="stroke:#57d977;stroke-width:3"/><ellipse cx="24" cy="26" rx="21" ry="9" fill="none" transform="rotate(-18 24 26)"/><circle cx="42" cy="18" r="4" fill="#c9a27a"/>`,
+  cupola: `<path d="M5 40a19 19 0 0 1 38 0z" fill="#c9d3e8"/><path d="M21 21.500a19 19 0 0 1 6 0V40h-6z" fill="#141a52"/><circle class="n" cx="24" cy="28" r="1.600" fill="#fff"/><rect x="3" y="39" width="42" height="6" rx="2" fill="#c98a52"/>`,
+  fasi: `<circle cx="24" cy="24" r="18" fill="#3a3560"/><path d="M24 6a18 18 0 0 1 0 36 10 18 0 0 0 0-36z" fill="#fdf3c4"/>`,
+  mondi: `<circle cx="17" cy="27" r="12" fill="#9fe3e6"/><path d="M17 13v28" fill="none" transform="rotate(80 17 27)"/><circle cx="36" cy="14" r="6" fill="#ffb36b"/><circle cx="41" cy="25" r="4" fill="#ff7650"/>`,
+  transito: `<circle cx="24" cy="20" r="15" fill="#ffd166"/><circle cx="18" cy="22" r="5" fill="#2b1f4a"/><path d="M4 41h12l3 3 3-3h22" fill="none" style="stroke-width:3"/>`
+});
+Object.assign(GAME_PLANET, { saturn: ["#f0d9a6", "#b8955c"], uranus: ["#c9f1f1", "#6fb8c4"], neptune: ["#7aa7ff", "#2f4fb0"] });
+
+/* the observatory, which wakes up as you play (same three layers as the laboratory) */
+const FOCUS_OSS = [[150, 330, 1.7], [300, 120, 1.5], [452, 560, 1.8], [300, 420, 1.3], [150, 520, 1.9]];
+function roomOssSvg(stage) {
+  const K = "#1c1436", O = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let sky = "", ribs = "", planks = "", dots = "";
+  for (let i = 0; i < 40; i++) sky += `<circle class="g-tw" style="animation-delay:${(rnd() * 2.4).toFixed(2)}s" cx="${(240 + rnd() * 120).toFixed(0)}" cy="${(20 + rnd() * 250).toFixed(0)}" r="${(0.8 + rnd() * 1.6).toFixed(1)}" fill="#fff"/>`;
+  for (let a = -70; a <= 70; a += 20) { const r = a * Math.PI / 180; ribs += `M300 330Q${(300 + Math.sin(r) * 330).toFixed(0)} ${(330 - Math.cos(r) * 300).toFixed(0)} ${(300 + Math.sin(r) * 300).toFixed(0)} 330`; }
+  for (let x = 40; x < 600; x += 56) planks += `M${x} 700v80`;
+  const cons = [[[70, 250], [96, 228], [122, 238], [146, 214], [176, 226], [196, 270], [160, 290]], [[90, 320], [120, 300], [150, 330], [180, 310], [210, 340]], [[110, 380], [130, 360], [158, 372], [190, 360]]];
+  const lines = cons.map((c) => `M${c.map((p) => p.join(" ")).join("L")}`).join("");
+  for (const c of cons) for (const p of c) dots += `<circle cx="${p[0]}" cy="${p[1]}" r="3.600" fill="#fff6c8"/>`;
+  return `<svg class="g-room g-oss s${stage}" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMin slice" role="img" aria-label="${esc(t({ it: "L’osservatorio", en: "The observatory" }))}">
+    <defs><linearGradient id="o-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05082a"/><stop offset="1" stop-color="#2b3290"/></linearGradient>
+      <radialGradient id="o-glow"><stop offset="0" stop-color="#bfe3ff" stop-opacity=".8"/><stop offset="1" stop-color="#7cbcff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="o-sun"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb22e"/></radialGradient>
+      <radialGradient id="o-vig" cx=".5" cy=".42" r=".8"><stop offset=".5" stop-color="#0c0828" stop-opacity="0"/><stop offset="1" stop-color="#0c0828" stop-opacity=".6"/></radialGradient></defs>
+    <rect width="600" height="1000" fill="#2a2f66"/>
+    <path d="M0 330Q300 -40 600 330V0H0z" fill="#1c1f4a"/>
+    <path d="M0 330Q300 -20 600 330z" fill="#5b5f9e" ${O}/><path d="${ribs}" fill="none" stroke="#3e417a" stroke-width="5"/>
+    <path d="M270 330V60Q300 46 330 60V330z" fill="#454985" ${O}/>
+    <g class="r2"><path d="M272 330V62Q300 50 328 62V330z" fill="url(#o-sky)"/>${sky}<circle cx="312" cy="110" r="16" fill="#fdf3c4"/><circle cx="305" cy="105" r="15" fill="#141a52"/></g>
+    <rect x="-6" y="322" width="612" height="18" rx="4" fill="#8a5632" ${O}/>
+    <rect y="340" width="600" height="360" fill="#33386f"/><path d="M0 520h600" stroke="#2a2e5c" stroke-width="3"/>
+    <rect x="44" y="186" width="190" height="230" rx="10" fill="#14183f" ${O}/>
+    <g class="r1"><rect x="50" y="192" width="178" height="218" rx="7" fill="#1d2a6e"/><path d="${lines}" fill="none" stroke="#9fc3ff" stroke-width="2" stroke-dasharray="3 4"/>${dots}<circle cx="150" cy="330" r="70" fill="url(#o-glow)" opacity=".35"/></g>
+    <rect y="700" width="600" height="300" fill="#4a2e1c"/><rect x="-6" y="690" width="612" height="16" rx="4" fill="#8a5632" ${O}/><path d="${planks}" stroke="#38220f" stroke-width="3"/>
+    <ellipse cx="300" cy="790" rx="230" ry="26" fill="#2f5d8a" opacity=".7"/>
+    <rect x="384" y="560" width="16" height="140" fill="#7b4a2d" ${O}/><rect x="508" y="560" width="16" height="140" fill="#7b4a2d" ${O}/><rect x="372" y="548" width="164" height="18" rx="6" fill="#d39a62" ${O}/>
+    <g class="r3"><path d="M452 548v-46" stroke="${K}" stroke-width="5"/><ellipse cx="452" cy="502" rx="60" ry="16" fill="none" stroke="#e7c27a" stroke-width="3"/><ellipse cx="452" cy="502" rx="36" ry="10" fill="none" stroke="#e7c27a" stroke-width="3"/>
+      <circle cx="452" cy="500" r="13" fill="url(#o-sun)" ${O}/><circle cx="512" cy="502" r="7" fill="#5cc2ff" ${O}/><circle cx="420" cy="510" r="5" fill="#e0714a" ${O}/><circle cx="400" cy="498" r="9" fill="#e9c9a0" ${O}/></g>
+    <rect x="276" y="600" width="48" height="100" rx="6" fill="#6f6a8f" ${O}/><rect x="262" y="586" width="76" height="20" rx="6" fill="#8f8ab0" ${O}/>
+    <g class="r4"><g transform="rotate(-38 300 560)"><rect x="236" y="520" width="200" height="56" rx="20" fill="#eef1f8" ${O}/><rect x="420" y="508" width="34" height="80" rx="10" fill="#ffd166" ${O}/><rect x="200" y="532" width="40" height="32" rx="8" fill="#9aa3b8" ${O}/><rect x="300" y="514" width="22" height="68" rx="5" fill="#ff8fbf" ${O}/></g></g>
+    <g class="r5"><path d="M136 560l-12 42 18-9 8 14 8-14 18 9-12-42z" fill="#7cbcff" ${O}/><circle cx="150" cy="540" r="27" fill="#ffd166" ${O}/><path transform="translate(150 540) scale(.92) translate(-24 -25)" d="${GSTAR}" fill="#f0a93b" stroke="${K}" stroke-width="2.600" stroke-linejoin="round"/></g>
+    <rect class="g-dark" width="600" height="1000" fill="#0c0828"/>
+    <g class="r2"><path d="M272 70L150 1000h300L328 70z" fill="#a9c1ff" opacity=".1"/></g>
+    <g class="r1"><path d="M${lines.slice(1)}" fill="none" stroke="#cfe3ff" stroke-width="2.400" stroke-dasharray="3 4"/>${dots}</g>
+    <rect width="600" height="1000" fill="url(#o-vig)"/>
+    <g class="r0"><path d="M290 330l-40 14M310 330l50 18M300 330v26" stroke="#b9b4d6" stroke-width="1"/><path d="M380 700l-10-30 30 4z" fill="#8f8ab0" opacity=".6"/></g>
+    ${FOCUS_OSS.map((f, i) => `<circle id="g-f${i + 1}" cx="${f[0]}" cy="${f[1]}" r="1" fill="none"/>`).join("")}</svg>`;
+}
+
+/* ---------- observatory experiments ---------- */
+Object.assign(GEXP, {
+  /* Newton's cannon: a stone thrown sideways from a very high mountain, at the speed you choose */
+  orbita(host, onGoal) {
+    host.innerHTML = `<p class="g-status" id="g-status" role="status">${esc(L2("Scegli la velocità e premi «Lancia».", "Choose the speed and press “Throw”."))}</p>
+      <div class="g-slide"><label for="g-v">${esc(L2("Velocità del lancio", "Throwing speed"))}</label><input type="range" id="g-v" min="3" max="12" step="0.5" value="5"><output id="g-vo"></output></div>
+      <div class="g-row"><button type="button" class="g-btn go" id="g-throw">${esc(L2("Lancia", "Throw"))}</button><button type="button" class="w-btn ghost" id="g-clear">↺ ${esc(L2("Pulisci", "Clear"))}</button></div>`;
+    const { ctx, W, H } = wCanvas(host, 320), cx = W / 2, cy = H / 2 + 14, RE = 6371, R0 = RE + 700, GM = 398600;
+    const sc = Math.min(W, H) * 0.24 / RE;   // km to pixels: the Earth fills about half the picture
+    let shots = [], fly = null, goal = false, seed = 3;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280, stars = Array.from({ length: 50 }, () => [rnd() * W, rnd() * H, 0.5 + rnd()]);
+    const say = (s) => { $("g-status").textContent = s; };
+    const show = () => { $("g-vo").textContent = (+$("g-v").value).toLocaleString(LANG) + " km/s"; };
+    $("g-v").oninput = show; show();
+    function simulate(v) {   // integrate the stone's path; returns the points and how it ended
+      const free = v * v / 2 - GM / R0 >= 0;   // fast enough to escape for ever
+      let x = 0, y = R0, vx = v, vy = 0, pts = [[x, y]], ang = 0, prev = Math.atan2(x, y), out = free ? "escape" : "fall", lx = x, ly = y;
+      const dt = 3;
+      for (let i = 0; i < 300000; i++) {
+        let r = Math.hypot(x, y), a = -GM / (r * r * r); vx += a * x * dt; vy += a * y * dt; x += vx * dt; y += vy * dt; r = Math.hypot(x, y);
+        const th = Math.atan2(x, y); let d = th - prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; ang += d; prev = th;
+        if (Math.hypot(x - lx, y - ly) > 120) { pts.push([x, y]); lx = x; ly = y; }
+        if (r <= RE) { out = "fall"; break; }
+        if (free && r > RE * 5) break;
+        if (ang >= 2 * Math.PI) { out = "orbit"; break; }
+      }
+      pts.push([x, y]); return { pts, out, v };
+    }
+    $("g-throw").onclick = () => { if (fly) return; const v = +$("g-v").value; fly = { s: simulate(v), k: 0 }; say(L2("Via!", "Off it goes!")); };
+    $("g-clear").onclick = () => { if (!fly) { shots = []; say(L2("Lavagna pulita. Prova un’altra velocità.", "Clean slate. Try another speed.")); } };
+    function landed(s) {
+      shots.push(s); if (shots.length > 6) shots.shift();
+      if (s.out === "fall") say(s.v < 6 ? L2("Il sasso cade sulla Terra. Prova più forte!", "The stone falls back to Earth. Try harder!") : L2("Ci sei quasi: è caduto molto lontano, dall’altra parte della Terra! Ancora un po’ più forte.", "Nearly there: it fell very far away, on the other side of the Earth! A little harder still."));
+      else if (s.out === "escape") say(L2("Troppo forte! Il sasso è scappato via nello spazio e non torna più. Si chiama velocità di fuga.", "Too hard! The stone has escaped into space and will never come back. That is called escape velocity."));
+      else { say(L2("Ce l’hai fatta! Il sasso cade e cade, ma la Terra curva sotto di lui: è tornato al punto di partenza. È in orbita!", "You did it! The stone falls and falls, but the Earth curves away beneath it: it has come back to where it started. It is in orbit!")); if (!goal) { goal = true; gLater(onGoal, 900); } }
+    }
+    const P = (p) => [cx + p[0] * sc, cy - p[1] * sc];
+    const path = (pts, n) => { ctx.beginPath(); for (let i = 0; i < n; i++) { const q = P(pts[i]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); };
+    const col = { fall: "#ff8f6b", orbit: "#57d977", escape: "#b98bff" };
+    const stop = wLoop((dt) => {
+      ctx.fillStyle = "#0b1030"; ctx.fillRect(0, 0, W, H);
+      for (const s of stars) { ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillRect(s[0], s[1], s[2], s[2]); }
+      const er = RE * sc; ctx.fillStyle = "#2f7fd1"; ctx.beginPath(); ctx.arc(cx, cy, er, 0, 7); ctx.fill();
+      ctx.fillStyle = "#4fc16c"; ctx.beginPath(); ctx.ellipse(cx - er * 0.3, cy + er * 0.1, er * 0.35, er * 0.5, 0.4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx + er * 0.45, cy - er * 0.35, er * 0.25, er * 0.2, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#1c1436"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, er, 0, 7); ctx.stroke();
+      ctx.fillStyle = "#8a7f72"; ctx.strokeStyle = "#1c1436"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - 26, cy - er + 6); ctx.lineTo(cx, cy - R0 * sc); ctx.lineTo(cx + 26, cy - er + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(cx - 7, cy - R0 * sc + 8); ctx.lineTo(cx, cy - R0 * sc); ctx.lineTo(cx + 7, cy - R0 * sc + 8); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]);
+      for (const s of shots) { ctx.strokeStyle = col[s.out]; path(s.pts, s.pts.length); }
+      ctx.setLineDash([]);
+      if (fly) {
+        fly.k += dt * (REDUCED ? 1e7 : Math.max(90, fly.s.pts.length / 3.5)); const n = Math.min(fly.s.pts.length, Math.floor(fly.k));
+        ctx.strokeStyle = col[fly.s.out]; ctx.lineWidth = 3; path(fly.s.pts, n);
+        const q = P(fly.s.pts[Math.max(0, n - 1)]); ctx.fillStyle = "#c9a27a"; ctx.strokeStyle = "#1c1436"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 6, 0, 7); ctx.fill(); ctx.stroke();
+        if (n >= fly.s.pts.length) { const s = fly.s; fly = null; landed(s); }
+      }
+    });
+    return stop;
+  },
+  /* the phases of the Moon: the orbit seen from above, and the Moon as we see it from the Earth */
+  fasi(host, onGoal) {
+    const PH = [{ a: 0, n: { it: "Luna nuova", en: "New Moon" } }, { a: 90, n: { it: "Primo quarto", en: "First quarter" } }, { a: 180, n: { it: "Luna piena", en: "Full Moon" } }, { a: 270, n: { it: "Ultimo quarto", en: "Last quarter" } }];
+    host.innerHTML = `<p class="g-status" id="g-status" role="status">${esc(L2("Il Sole è a sinistra, lontanissimo. Sposta la Luna con il cursore.", "The Sun is far away on the left. Move the Moon with the slider."))}</p>
+      <div class="g-slide"><label for="g-m">${esc(L2("Dov’è la Luna nella sua orbita", "Where the Moon is in its orbit"))}</label><input type="range" id="g-m" min="0" max="355" step="5" value="45"></div>
+      <ul class="g-found" id="g-found">${PH.map((p, i) => `<li data-i="${i}">${esc(t(p.n))}</li>`).join("")}</ul>`;
+    const { ctx, W, H } = wCanvas(host, 300), found = new Set();
+    let ang = 45, goal = false, shown = ang;
+    const say = (s) => { $("g-status").textContent = s; };
+    $("g-m").oninput = () => {
+      ang = +$("g-m").value; const hit = PH.findIndex((p) => Math.abs(((ang - p.a + 540) % 360) - 180) <= 7);
+      if (hit >= 0) {
+        if (!found.has(hit)) { found.add(hit); host.querySelector(`#g-found li[data-i="${hit}"]`).classList.add("ok"); const r = host.querySelector(`#g-found li[data-i="${hit}"]`).getBoundingClientRect(); gBurst(r.left + r.width / 2, r.top + r.height / 2, 10); }
+        say([L2("Luna nuova: la Luna è tra noi e il Sole, e la sua faccia illuminata guarda dall’altra parte. Non la vediamo!", "New Moon: the Moon is between us and the Sun, and its lit face points the other way. We cannot see it!"),
+          L2("Primo quarto: vediamo metà della faccia illuminata. La Luna sta crescendo.", "First quarter: we see half of the lit face. The Moon is growing."),
+          L2("Luna piena: la Luna è dalla parte opposta al Sole e vediamo tutta la sua metà illuminata.", "Full Moon: the Moon is on the side opposite the Sun and we see all of its lit half."),
+          L2("Ultimo quarto: di nuovo metà, ma dall’altra parte. La Luna sta calando.", "Last quarter: half again, but the other side. The Moon is shrinking.")][hit] + (found.size < 4 ? " " + L2(`Fasi trovate: ${found.size} su 4.`, `Phases found: ${found.size} of 4.`) : ""));
+        if (found.size === 4 && !goal) { goal = true; gLater(onGoal, 1200); }
+      } else say(ang < 180 ? L2("La parte illuminata che vediamo sta crescendo…", "The lit part we can see is growing…") : L2("La parte illuminata che vediamo sta calando…", "The lit part we can see is shrinking…"));
+    };
+    function moonFace(x, y, r, e) {   // the Moon seen from the Earth, e = angle from the Sun (0 new, 180 full)
+      ctx.fillStyle = "#3a3560"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      const k = Math.cos(e * Math.PI / 180), right = e < 180;   // waxing: lit on the right
+      ctx.fillStyle = "#fdf3c4"; ctx.beginPath();
+      ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !right);   // the edge of the lit half
+      ctx.ellipse(x, y, Math.abs(k) * r + 0.01, r, 0, Math.PI / 2, -Math.PI / 2, right ? k > 0 : k < 0);   // the line between day and night
+      ctx.fill();
+      ctx.strokeStyle = "#1c1436"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    }
+    const stop = wLoop((dt) => {
+      shown += (ang - shown) * Math.min(1, dt * 10); if (Math.abs(ang - shown) > 180) shown = ang;
+      ctx.fillStyle = "#0b1030"; ctx.fillRect(0, 0, W, H);
+      const split = W > 520, ox = split ? W * 0.3 : W * 0.32, oy = H / 2, R = Math.min(split ? W * 0.2 : W * 0.24, H * 0.36);
+      for (let i = 0; i < 6; i++) { const yy = oy - R + i * (2 * R / 5); ctx.strokeStyle = "rgba(255,214,102,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(4, yy); ctx.lineTo(16, yy); ctx.stroke(); ctx.beginPath(); ctx.moveTo(16, yy); ctx.lineTo(11, yy - 4); ctx.moveTo(16, yy); ctx.lineTo(11, yy + 4); ctx.stroke(); }
+      ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.setLineDash([4, 6]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ox, oy, R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#2f7fd1"; ctx.beginPath(); ctx.arc(ox, oy, 16, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(11,16,48,.55)"; ctx.beginPath(); ctx.arc(ox, oy, 16, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.strokeStyle = "#1c1436"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(ox, oy, 16, 0, 7); ctx.stroke();
+      const e = shown * Math.PI / 180, mx = ox - R * Math.cos(e), my = oy + R * Math.sin(e);
+      ctx.fillStyle = "#3a3560"; ctx.beginPath(); ctx.arc(mx, my, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#fdf3c4"; ctx.beginPath(); ctx.arc(mx, my, 11, Math.PI / 2, -Math.PI / 2); ctx.fill(); ctx.strokeStyle = "#1c1436"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 11, 0, 7); ctx.stroke();
+      ctx.strokeStyle = "rgba(124,188,255,.6)"; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(mx, my); ctx.stroke(); ctx.setLineDash([]);
+      const fx = split ? W * 0.75 : W * 0.8, fy = split ? oy : H * 0.2, fr = split ? Math.min(W * 0.14, H * 0.32) : Math.min(W * 0.13, 40);
+      ctx.strokeStyle = "#e7c27a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(fx, fy, fr + 10, 0, 7); ctx.stroke();
+      moonFace(fx, fy, fr, ((shown % 360) + 360) % 360);
+      ctx.fillStyle = "#cfe3ff"; ctx.font = "700 12px Atkinson Hyperlegible, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L2("Dalla Terra", "From the Earth"), fx, fy + fr + 28);
+    });
+    return stop;
+  },
+  /* the transit method: the light of a star while a planet passes in front of it */
+  transito(host, onGoal) {
+    const PL = [{ k: "terra", r: 0.0092, n: { it: "Come la Terra", en: "Like the Earth" }, c: "#5cc2ff" }, { k: "nettuno", r: 0.0354, n: { it: "Come Nettuno", en: "Like Neptune" }, c: "#7aa7ff" }, { k: "giove", r: 0.1005, n: { it: "Come Giove", en: "Like Jupiter" }, c: "#e9c9a0" }];
+    const TARGET = 2;   // the recorded dip is Jupiter's: about 1%
+    host.innerHTML = `<p class="g-status" id="g-status" role="status">${esc(L2("La linea tratteggiata è il calo registrato dal telescopio. Scegli un pianeta e fallo passare.", "The dashed line is the dip the telescope recorded. Choose a planet and pass it across."))}</p>
+      <div class="g-ingr g-planets">${PL.map((p, i) => `<button type="button" class="g-in" data-i="${i}"><span class="g-dot" style="--d:${Math.round(8 + p.r * 300)}px;--c:${p.c}"></span><span>${esc(t(p.n))}</span></button>`).join("")}</div>`;
+    const { ctx, W, H } = wCanvas(host, 330), sy = 92, sr = 64, gx = 46, gy = 196, gw = W - 64, gh = 110, low = 0.986;
+    let run = null, tries = [], goal = false;
+    const say = (s) => { $("g-status").textContent = s; };
+    const span = (p) => sr + p.r * sr + 12, xAt = (p, f) => (f - 0.5) * 2 * span(p);   // the planet's centre, from the star's centre
+    const dip = (p, f) => {   // fraction of the star's light blocked: the overlap of the two disks (radius ratio p.r, as in reality)
+      const d = Math.abs(xAt(p, f)), r = p.r * sr, R = sr;
+      if (d >= R + r) return 0; if (d <= R - r) return p.r * p.r;
+      const a = Math.acos((d * d + r * r - R * R) / (2 * d * r)), b = Math.acos((d * d + R * R - r * r) / (2 * d * R));
+      return (r * r * a + R * R * b - 0.5 * Math.sqrt(Math.max(0, (-d + r + R) * (d + r - R) * (d - r + R) * (d + r + R)))) / (Math.PI * R * R);
+    };
+    const Y = (v) => gy + (1 - v) / (1 - low) * gh;
+    host.querySelectorAll(".g-planets .g-in").forEach((b) => b.onclick = () => { if (run) return; run = { p: PL[+b.dataset.i], i: +b.dataset.i, f: 0, pts: [] }; say(L2("Il pianeta sta passando davanti alla stella…", "The planet is crossing the star…")); });
+    function finish(r) {
+      tries = tries.filter((x) => x.i !== r.i).concat([r]);
+      if (r.i === TARGET) { say(L2("Trovato! Il calo combacia: è un pianeta gigante come Giove, che copre circa l’1% della luce della stella.", "Found it! The dip matches: it is a giant planet like Jupiter, blocking about 1% of the star’s light.")); if (!goal) { goal = true; gLater(onGoal, 900); } }
+      else if (r.i === 0) say(L2("Un pianeta come la Terra fa un calo piccolissimo: meno dello 0,01%. Nel grafico quasi non si vede! Non è lui.", "A planet like the Earth makes a tiny dip: less than 0.01%. You can hardly see it on the graph! Not this one."));
+      else say(L2("Un pianeta come Nettuno fa un calo di circa lo 0,1%: si vede, ma è troppo piccolo. Ne serve uno più grande.", "A planet like Neptune makes a dip of about 0.1%: you can see it, but it is too small. You need a bigger one."));
+    }
+    const stop = wLoop((dt) => {
+      ctx.fillStyle = "#0b1030"; ctx.fillRect(0, 0, W, H);
+      const sx = W / 2, g = ctx.createRadialGradient(sx, sy, 4, sx, sy, sr); g.addColorStop(0, "#fff6d0"); g.addColorStop(0.7, "#ffd166"); g.addColorStop(1, "#ffb22e");
+      ctx.fillStyle = "rgba(255,209,102,.18)"; ctx.beginPath(); ctx.arc(sx, sy, sr + 14, 0, 7); ctx.fill();
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fill();
+      if (run) {
+        run.f += dt * (REDUCED ? 10 : 0.32);
+        const f = Math.min(1, run.f), px = sx + xAt(run.p, f), pr = Math.max(2.5, run.p.r * sr);
+        run.pts.push([f, 1 - dip(run.p, f)]);
+        ctx.fillStyle = "#14112b"; ctx.beginPath(); ctx.arc(px, sy, pr, 0, 7); ctx.fill();
+        if (run.f >= 1) { const r = run; run = null; finish(r); }
+      }
+      ctx.fillStyle = "#121a44"; ctx.fillRect(gx, gy - 8, gw, gh + 20); ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1; ctx.strokeRect(gx, gy - 8, gw, gh + 20);
+      ctx.fillStyle = "#cfe3ff"; ctx.font = "700 11px Atkinson Hyperlegible, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillText("100%", gx - 5, Y(1) + 4); ctx.fillText("99%", gx - 5, Y(0.99) + 4);
+      ctx.textAlign = "left"; ctx.fillText(L2("Luce della stella", "Starlight"), gx + 6, gy + gh + 28);
+      const curve = (pts, color, w, dash) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach((q, i) => { const x = gx + q[0] * gw, y = Y(q[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]); };
+      const tgt = []; for (let i = 0; i <= 80; i++) tgt.push([i / 80, 1 - dip(PL[TARGET], i / 80)]);
+      curve(tgt, "rgba(255,255,255,.75)", 2, [6, 5]);
+      for (const r of tries) curve(r.pts, PL[r.i].c, 2.5);
+      if (run) curve(run.pts, run.p.c, 3);
+    });
+    return stop;
+  }
+});
+
+/* ---------- the rooms, in order: each one opens when the one before is complete ---------- */
+GAME_ROOMS = [
+  { id: "ampolle", n: GUI.room1, icon: "flask", steps: STEPS_AMPOLLE, gifts: GIFTS_AMPOLLE, focus: FOCUS_AMPOLLE, svg: roomAmpolleSvg, hello: GUI.hello, allDone: GUI.allDone, badge: GUI.badge },
+  { id: "osservatorio", n: GUI.room2, icon: "osservatorio", steps: STEPS_OSS, gifts: GIFTS_OSS, focus: FOCUS_OSS, svg: roomOssSvg, hello: HELLO_OSS, allDone: GUI.allDone2, badge: GUI.badge2 }
+];
+gameUseRoom("ampolle");
 
 /* ---------- wiring into the rest of Orbis ---------- */
 $("nav").addEventListener("click", () => { if (!$("game").hidden) closeGame(); $("game-return").hidden = true; gameReturn = null; }, true);
@@ -6867,7 +7196,10 @@ const edwardSceneRoot = new URL("./anteprima-edward/", document.baseURI);
       ${withFocusMarkers ? gifts.map((g, i) => `<circle id="g-f${i + 1}" cx="${g.cx}" cy="${g.cy}" r="2" fill="none"/>`).join("") : ""}
     </svg>`;
   }
-  gameRoomSvg = stage => paintedRoom(stage, true);
+  // The painting is room 1 (the flasks). Later rooms keep the game's own drawing.
+  const isLab = () => typeof GAME_ROOM === "undefined" || !GAME_ROOM || GAME_ROOM.id === "ampolle";
+  const originalRoomSvg = gameRoomSvg;
+  gameRoomSvg = stage => isLab() ? paintedRoom(stage, true) : originalRoomSvg(stage);
 
   function frameRoom(scene) {
     const {clientWidth:width, clientHeight:height} = scene;
@@ -6888,6 +7220,7 @@ const edwardSceneRoot = new URL("./anteprima-edward/", document.baseURI);
   const originalRooms = gameRooms;
   gameRooms = function roomsWithRestoration() {
     originalRooms();
+    if (!isLab()) return;
     const earned = gameStage(gameState());
     if (!earned) return;
     const close = $("g-modal-x"), modal = close.closest(".g-modal");
@@ -6952,10 +7285,9 @@ const edwardSceneRoot = new URL("./anteprima-edward/", document.baseURI);
     if (!stage || !stage.classList.contains("g-home")) return;
     roomObserver.disconnect();
     const scene = $("g-scene");
-    frameRoom(scene);
-    roomObserver.observe(scene);
+    if (isLab()) { frameRoom(scene); roomObserver.observe(scene); }
     const bar = stage.querySelector(".g-hud .sp");
-    bar.textContent = t(GUI.title);
+    bar.textContent = isLab() ? t(GUI.title) : t(GAME_ROOM.n);
     bar.classList.add("ed-nameplate");
     const speak = $("g-prof-btn");
     speak.innerHTML = `<span class="ed-chat-mark" aria-hidden="true">···</span><span>${esc(t(GUI.prof))}</span>`;
@@ -6975,7 +7307,7 @@ const edwardSceneRoot = new URL("./anteprima-edward/", document.baseURI);
   // Orbis already has real surface maps for all four entries in this riddle.
   // Sample each equirectangular image on a lit sphere instead of drawing a striped circle.
   const sphereCache = new Map();
-  const longitudes = { mercury: .7, venus: -.85, mars: .8, jupiter: 1.3 };
+  const longitudes = { mercury: .7, venus: -.85, mars: .8, jupiter: 1.3, saturn: .4, uranus: .9, neptune: -.5 };
   function planetImage(id) {
     if (sphereCache.has(id)) return sphereCache.get(id);
     const src = new URL(id + ".webp", tex).href;

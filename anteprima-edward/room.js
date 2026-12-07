@@ -20,7 +20,10 @@
       ${withFocusMarkers ? gifts.map((g, i) => `<circle id="g-f${i + 1}" cx="${g.cx}" cy="${g.cy}" r="2" fill="none"/>`).join("") : ""}
     </svg>`;
   }
-  gameRoomSvg = stage => paintedRoom(stage, true);
+  // The painting is room 1 (the flasks). Later rooms keep the game's own drawing.
+  const isLab = () => typeof GAME_ROOM === "undefined" || !GAME_ROOM || GAME_ROOM.id === "ampolle";
+  const originalRoomSvg = gameRoomSvg;
+  gameRoomSvg = stage => isLab() ? paintedRoom(stage, true) : originalRoomSvg(stage);
 
   function frameRoom(scene) {
     const {clientWidth:width, clientHeight:height} = scene;
@@ -41,6 +44,7 @@
   const originalRooms = gameRooms;
   gameRooms = function roomsWithRestoration() {
     originalRooms();
+    if (!isLab()) return;
     const earned = gameStage(gameState());
     if (!earned) return;
     const close = $("g-modal-x"), modal = close.closest(".g-modal");
@@ -105,10 +109,9 @@
     if (!stage || !stage.classList.contains("g-home")) return;
     roomObserver.disconnect();
     const scene = $("g-scene");
-    frameRoom(scene);
-    roomObserver.observe(scene);
+    if (isLab()) { frameRoom(scene); roomObserver.observe(scene); }
     const bar = stage.querySelector(".g-hud .sp");
-    bar.textContent = t(GUI.title);
+    bar.textContent = isLab() ? t(GUI.title) : t(GAME_ROOM.n);
     bar.classList.add("ed-nameplate");
     const speak = $("g-prof-btn");
     speak.innerHTML = `<span class="ed-chat-mark" aria-hidden="true">···</span><span>${esc(t(GUI.prof))}</span>`;
@@ -128,7 +131,7 @@
   // Orbis already has real surface maps for all four entries in this riddle.
   // Sample each equirectangular image on a lit sphere instead of drawing a striped circle.
   const sphereCache = new Map();
-  const longitudes = { mercury: .7, venus: -.85, mars: .8, jupiter: 1.3 };
+  const longitudes = { mercury: .7, venus: -.85, mars: .8, jupiter: 1.3, saturn: .4, uranus: .9, neptune: -.5 };
   function planetImage(id) {
     if (sphereCache.has(id)) return sphereCache.get(id);
     const src = new URL(id + ".webp", tex).href;
